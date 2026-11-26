@@ -1,16 +1,16 @@
 /* ============================================================
- * audio.js —— 配音管理
- * 1) 优先播放预生成的 mp3（assets/audio/...，由 tools/tts_gen.ps1 生成）
- * 2) 文件缺失时回退到浏览器语音合成 Web Speech API（跟随设备音色）
- * 3) 播放前显示“AI 合成中”加载态，还原原版体验
+ * audio.js —— 配音管理（移动端友好版）
+ * 关键点：play() 必须在用户点击的同一个手势里同步调用，
+ * 否则手机浏览器（iOS Safari / 微信内置等）会拦截播放。
+ * 用 playToken 防止取消/切换时的回调串台。
  * ============================================================ */
 (function () {
-  var currentAudio = null, currentVoice = null, synthesizing = false;
+  var currentAudio = null, playToken = 0;
 
   function stop() {
+    playToken++;
     if (currentAudio) { currentAudio.pause(); currentAudio = null; }
     if (window.speechSynthesis) window.speechSynthesis.cancel();
-    currentVoice = null; synthesizing = false;
     setPlaying(false);
   }
 
@@ -49,68 +49,92 @@
     return null;
   }
 
-  function speak(poi, lang, voiceId, text, onEnd) {
-    var info = voiceInfo(poi, lang, voiceId);
-    var v = pickSpeechVoice(info.speechLang || lang, info.speechVoice);
-    if (!v) {
-      onEnd && onEnd('missing-voice');
-      return;
-    }
-    var u = new SpeechSynthesisUtterance(text);
-    u.voice = v; u.lang = v.lang; u.rate = 0.95;
-    u.onend = function () { setPlaying(false); onEnd && onEnd(); };
-    u.onerror = function () { setPlaying(false); onEnd && onEnd('error'); };
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+  function setBtnSynth() {
+    var btn = document.getElementById('play-btn');
+    if (!btn) return;
+    btn.classList.add('synth');
+    btn.classList.remove('playing');
+    btn.querySelector('.play-label').textContent = 'AI 合成中…';
+  }
+
+  function setPlaying(on) {
+    var btn = document.getElementById('play-btn');
+    if (!btn) return;
+    btn.classList.remove('synth');
+    btn.classList.toggle('playing', on);
+    btn.querySelector('.play-label').textContent = on ? '暂停讲解' : '播放讲解';
+  }
+
+  function langName(lang) {
+    return lang === 'en' ? '英语' : (lang === 'yue' ? '粤语' : '国语');
   }
 
   function play(poi, lang, voiceId, btnStateCb, onEnd) {
     stop();
-    synthesizing = true;
-    btnStateCb && btnStateCb('synthesizing');           // “AI 合成中 …”
-    setTimeout(function () {                            // 轻微延迟还原原版体验
-      synthesizing = false;
-      var url = fileFor(poi, lang, voiceId);
-      if (url) {
-        var a = new Audio(url);
-        currentAudio = a; currentVoice = voiceId;
-        setPlaying(true);
-        a.play().catch(function () {
-          // mp3 缺失或解码失败 → Web Speech 兜底
-          currentAudio = null;
-          speak(poi, lang, voiceId, (lang === 'en' ? poi.descEn : poi.descZh), onEnd);
-          toastIfNoVoice(lang);
-        });
-        a.onended = function () { setPlaying(false); onEnd && onEnd(); };
-      } else {
-        speak(poi, lang, voiceId, (lang === 'en' ? poi.descEn : poi.descZh), onEnd);
-        toastIfNoVoice(lang);
-      }
-    }, 450);
-  }
+    playToken++;
+    var token = playToken;
+    var finished = false;
 
-  function toastIfNoVoice(lang) {
-    setTimeout(function () {
-      if (isPlaying()) return;
-      if (!window.speechSynthesis || !(window.speechSynthesis.getVoices() || []).length) return;
-      var need = lang === 'en' ? 'en' : 'zh-HK';
-      if (!pickSpeechVoice(need)) {
-        showToast('本设备暂无' + (lang === 'en' ? '英语' : '粤语') +
-          '语音包：可在电脑上补装语音包后运行 tools/tts_gen.ps1 重新生成配音（见 docs/素材清单.md）');
+    function finish(state) {
+      if (token !== playToken || finished) return;
+      finished = true;
+      setPlaying(false);
+      onEnd && onEnd(state);
+    }
+
+    function speakNow() {
+      if (token !== playToken) return;
+      var info = voiceInfo(poi, lang, voiceId);
+      var v = pickSpeechVoice(info.speechLang || lang, info.speechVoice);
+      if (!v) {
+        AudioMgr.showToast('本设备暂无' + langName(lang) + '语音：可换其他音色/语言，或在电脑上补装语音包后重新生成（见 docs/素材清单.md）');
+        finish('missing-voice');
+        return;
       }
-    }, 1200);
+      var u = new SpeechSynthesisUtterance(lang === 'en' ? poi.descEn : poi.descZh);
+      u.voice = v; u.lang = v.lang; u.rate = 0.95;
+      u.onend = function () { finish(); };
+      u.onerror = function () { finish('error'); };
+      setPlaying(true);
+      btnStateCb && btnStateCb('playing');
+      try { window.speechSynthesis.speak(u); }
+      catch (e) { finish('error'); }
+    }
+
+    btnStateCb && btnStateCb('synthesizing');
+    setBtnSynth();
+
+    var url = fileFor(poi, lang, voiceId);
+    if (url) {
+      var a = new Audio(url);
+      a.preload = 'auto';
+      currentAudio = a;
+      /* 关键：在用户手势内立刻调用 play() */
+      var p = a.play();
+      if (p && p.then) {
+        p.then(function () {
+          if (token !== playToken) return;
+          setPlaying(true);
+          btnStateCb && btnStateCb('playing');
+        }).catch(function () {
+          if (token !== playToken) return;
+          currentAudio = null;
+          speakNow();
+        });
+      }
+      a.onended = function () { finish(); };
+      a.onerror = function () {
+        if (token !== playToken) return;
+        currentAudio = null;
+        speakNow();
+      };
+    } else {
+      speakNow();
+    }
   }
 
   function isPlaying() {
     return !!currentAudio && !currentAudio.paused;
-  }
-
-  function setPlaying(on) {
-    var el = document.getElementById('play-btn');
-    if (el) {
-      el.classList.toggle('playing', on);
-      el.querySelector('.play-label').textContent = on ? '暂停讲解' : '播放讲解';
-    }
   }
 
   function showToast(msg) {

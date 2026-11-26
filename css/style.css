@@ -57,15 +57,21 @@ body {
 .poi-layer { position: absolute; inset: 0; }
 .poi-chip {
   position: absolute; transform: translate(-50%, -50%);
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 4px 10px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 7px; border-radius: 50%;
   background: rgba(255,255,255,.92); border: 1.5px solid var(--ink);
   font-size: 12px; font-weight: 600; color: var(--ink);
   white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,.14);
-  cursor: pointer;
+  cursor: pointer; transition: padding .18s ease;
 }
+.poi-chip .poi-label { display: none; }
+.world.labels-on .poi-chip { padding: 4px 10px; border-radius: 14px; }
+.world.labels-on .poi-chip .poi-label { display: inline; }
+.poi-chip.chip-active { background: var(--red); border-color: var(--red-dark); color: #fff; }
+.poi-chip.chip-active .poi-dot { background: #fff; }
+.poi-chip.chip-active .poi-label { display: inline; }
 .poi-chip:active { background: var(--red); color: #fff; border-color: var(--red-dark); }
-.poi-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+.poi-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); flex: 0 0 auto; }
 
 .viewport-tools { position: absolute; right: 10px; top: 10px; }
 .tool-btn {
@@ -185,4 +191,15 @@ body {
 @media (min-width: 760px) {
   .hero-title { font-size: 40px; }
   .card { border-radius: 18px; inset: auto 0 24px 0; }
+}
+
+/* ---------- 手机小屏适配 ---------- */
+@media (max-width: 480px) {
+  .world.labels-on .poi-chip { font-size: 11px; }
+  .card-desc { font-size: 13.5px; }
+  .hero-title { font-size: 30px; letter-spacing: 4px; }
+}
+@media (max-height: 720px) {
+  .card { max-height: 78vh; overflow-y: auto; }
+  .gallery { height: 200px; }
 }

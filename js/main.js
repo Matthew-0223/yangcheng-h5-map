@@ -11,7 +11,7 @@
     var html = '';
     POIS.forEach(function (p) {
       html += '<button class="poi-chip" data-id="' + p.id + '" style="left:' + p.x + '%;top:' + p.y + '%">' +
-        '<span class="poi-dot"></span>' + p.name + '</button>';
+        '<span class="poi-dot"></span><span class="poi-label">' + p.name + '</span></button>';
     });
     layer.innerHTML = html;
   }
@@ -163,7 +163,7 @@
     openCard(poi);
     currentLang = 'zh'; currentVoice = 'huihui';
     renderLangTabs(); renderVoicePills(); renderDesc();
-    setTimeout(playCurrent, 600);
+    playCurrent();
   }
   function tourNext() {
     clearTimeout(tourTimer);
@@ -187,6 +187,11 @@
     MapGestures.init();
     window.addEventListener('poi-select', function (e) {
       if (touring) stopTour();
+      Array.prototype.forEach.call(document.querySelectorAll('.poi-chip.chip-active'), function (c) {
+        c.classList.remove('chip-active');
+      });
+      var chipEl = document.querySelector('.poi-chip[data-id="' + e.detail + '"]');
+      if (chipEl) chipEl.classList.add('chip-active');
       var poi = POIS.filter(function (p) { return p.id === e.detail; })[0];
       if (poi) openCard(poi);
     });

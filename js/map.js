@@ -1,12 +1,16 @@
 /* ============================================================
- * map.js —— 互动地图手势层
- * 双指放缩 / 单指移动 / 双击放大 / 点按选中景点
+ * map.js —— 互动地图手势层（移动端优化版）
+ * 双指放缩 / 单指移动 / 双击放大 / 点按选中景点（带吸附半径）
+ * 缩小视图时只显示圆点，放大到 LABEL_SCALE 以上才展开文字标签
  * ============================================================ */
 (function () {
-  var viewport, world, scale = 1, minScale = 1, maxScale = 4, tx = 0, ty = 0;
+  var viewport, world, scale = 1, minScale = 1, maxScale = 5, tx = 0, ty = 0;
+  var LABEL_SCALE = 2.2;   // 放大到该倍数才显示文字标签
+  var SNAP_RADIUS = 32;    // 点选吸附半径（屏幕像素）
 
   function apply() {
     world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+    world.classList.toggle('labels-on', scale >= LABEL_SCALE);
   }
 
   function init() {
@@ -59,7 +63,6 @@
       pointers.delete(e.pointerId);
       if (pointers.size === 0 && wasSingle) {
         var dt = Date.now() - downTime;
-        // 点按（未移动、时间短）→ 双击检测 → 景点选择
         if (!moved && dt < 350) {
           var now = Date.now();
           if (lastTap && now - lastTap < 300 && lastTapPt &&
@@ -68,12 +71,13 @@
             lastTap = 0;
           } else {
             lastTap = now; lastTapPt = { x: e.clientX, y: e.clientY };
-            var poiEl = document.elementFromPoint(e.clientX, e.clientY);
-            if (poiEl) {
-              var chip = poiEl.closest('.poi-chip');
-              if (chip) {
-                window.dispatchEvent(new CustomEvent('poi-select', { detail: chip.dataset.id }));
-              }
+            /* 先精确命中，再吸附到半径内最近的地标 */
+            var chip = null;
+            var el = document.elementFromPoint(e.clientX, e.clientY);
+            if (el) chip = el.closest('.poi-chip');
+            if (!chip) chip = nearestChip(e.clientX, e.clientY);
+            if (chip) {
+              window.dispatchEvent(new CustomEvent('poi-select', { detail: chip.dataset.id }));
             }
           }
         }
@@ -82,10 +86,24 @@
     }
     viewport.addEventListener('pointerup', endPointer);
     viewport.addEventListener('pointercancel', endPointer);
-    viewport.addEventListener('wheel', function (e) {           // 桌面滚轮缩放
+    viewport.addEventListener('wheel', function (e) {
       e.preventDefault();
       zoomAt(e.clientX, e.clientY, Math.min(maxScale, Math.max(minScale, scale * (e.deltaY < 0 ? 1.15 : 0.87))));
     }, { passive: false });
+  }
+
+  /* 点选吸附：找屏幕坐标上离手指最近的景点（在缩放后的真实位置） */
+  function nearestChip(px, py) {
+    var chips = world.querySelectorAll('.poi-chip');
+    var best = null, bestD = SNAP_RADIUS;
+    Array.prototype.forEach.call(chips, function (chip) {
+      var rect = chip.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var d = Math.hypot(px - cx, py - cy);
+      if (d < bestD) { bestD = d; best = chip; }
+    });
+    return best;
   }
 
   function zoomAt(cx, cy, target) {
