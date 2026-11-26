@@ -1,5 +1,5 @@
 /* ============================================================
- * main.js —— 页面逻辑：POI 渲染 / 卡片 / 语言音色切换 / 导览模式
+ * main.js —— 页面逻辑：POI 渲染 / 多图画廊 / 语言音色切换 / 导览
  * ============================================================ */
 (function () {
   var currentPoi = null, currentLang = 'zh', currentVoice = 'huihui';
@@ -16,14 +16,50 @@
     layer.innerHTML = html;
   }
 
-  /* ---------- 图片兜底：文件不存在时显示占位 ---------- */
-  function imgFallback(imgEl, poi) {
-    imgEl.onerror = null;
-    var ph = document.createElement('div');
-    ph.className = 'img-placeholder';
-    ph.innerHTML = '<div class="ph-icon">🏛️</div><div class="ph-name">' + poi.name + '</div>' +
-      '<div class="ph-tip">图片待补充：' + poi.img + '<br>（详见 docs/素材清单.md）</div>';
-    imgEl.parentNode.replaceChild(ph, imgEl);
+  /* ---------- 多图画廊 ---------- */
+  function buildGallery(poi) {
+    var track = document.getElementById('gallery-track');
+    var dots = document.getElementById('g-dots');
+    var imgs = (poi.images && poi.images.length) ? poi.images : [];
+    if (!imgs.length) imgs = [''];
+
+    var html = '';
+    imgs.forEach(function (src) {
+      if (src) {
+        html += '<div class="g-slide"><img src="' + src + '" alt="' + poi.name + '" ' +
+          'onerror="this.parentNode.classList.add(\'broken\'); this.remove();"></div>';
+      } else {
+        html += '<div class="g-slide broken"></div>';
+      }
+    });
+    track.innerHTML = html;
+    track.scrollLeft = 0;
+
+    var dotsHtml = '';
+    imgs.forEach(function (_, i) {
+      dotsHtml += '<span class="g-dot' + (i === 0 ? ' active' : '') + '" data-i="' + i + '"></span>';
+    });
+    dots.innerHTML = dotsHtml;
+    Array.prototype.forEach.call(dots.children, function (d) {
+      d.addEventListener('click', function () {
+        track.scrollTo({ left: parseInt(d.dataset.i, 10) * track.clientWidth, behavior: 'smooth' });
+      });
+    });
+  }
+
+  function syncDots() {
+    var track = document.getElementById('gallery-track');
+    var dots = document.getElementById('g-dots');
+    if (!track.clientWidth) return;
+    var idx = Math.max(0, Math.min(dots.children.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+    Array.prototype.forEach.call(dots.children, function (d, i) {
+      d.classList.toggle('active', i === idx);
+    });
+  }
+
+  function galleryNav(dir) {
+    var track = document.getElementById('gallery-track');
+    track.scrollBy({ left: dir * track.clientWidth, behavior: 'smooth' });
   }
 
   /* ---------- 打开景点卡片 ---------- */
@@ -31,25 +67,23 @@
     currentPoi = poi;
     currentLang = 'zh';
     currentVoice = VOICES.zh[0].id;
-    var imgWrap = document.getElementById('card-img-wrap');
-    imgWrap.innerHTML = '<img id="card-img" alt="' + poi.name + '">';
-    var img = document.getElementById('card-img');
-    img.src = poi.img;
-    img.onerror = function () { imgFallback(img, poi); };
-
+    buildGallery(poi);
     document.getElementById('card-title').textContent = poi.name;
     document.getElementById('card-sub').textContent = poi.sub;
-
     renderLangTabs();
     renderVoicePills();
     renderDesc();
     document.getElementById('card').classList.add('open');
   }
 
-  function closeCard() {
+  function closeCardOnly() {
     document.getElementById('card').classList.remove('open');
     AudioMgr.stop();
     currentPoi = null;
+  }
+
+  function closeCard() {
+    closeCardOnly();
     if (touring) stopTour();
   }
 
@@ -64,7 +98,7 @@
       btn.addEventListener('click', function () {
         currentLang = btn.dataset.lang;
         var vs = VOICES[currentLang];
-        currentVoice = vs && vs.length ? vs[0].id : null;
+        currentVoice = (vs && vs.length) ? vs[0].id : 'auto';
         AudioMgr.stop();
         renderLangTabs(); renderVoicePills(); renderDesc();
       });
@@ -73,7 +107,9 @@
 
   function renderVoicePills() {
     var wrap = document.getElementById('voice-pills');
-    var vs = VOICES[currentLang] || [];
+    var vs = (VOICES[currentLang] && VOICES[currentLang].length)
+      ? VOICES[currentLang]
+      : [{ id: 'auto', label: '跟随设备' }];
     wrap.innerHTML = vs.map(function (v) {
       return '<button class="voice-pill' + (v.id === currentVoice ? ' active' : '') +
         '" data-voice="' + v.id + '">🎙 ' + v.label + '</button>';
@@ -137,11 +173,6 @@
       tourStep();
     }, 1200);
   }
-  function closeCardOnly() {
-    document.getElementById('card').classList.remove('open');
-    AudioMgr.stop();
-    currentPoi = null;
-  }
   function stopTour() {
     touring = false;
     clearTimeout(tourTimer);
@@ -167,5 +198,16 @@
     document.getElementById('reset-view').addEventListener('click', function () { MapGestures.reset(); });
     document.getElementById('tour-btn').addEventListener('click', startTour);
     document.getElementById('stop-tour-btn').addEventListener('click', stopTour);
+
+    /* 画廊：滑动同步圆点 + 左右箭头 */
+    var track = document.getElementById('gallery-track');
+    var ticking = false;
+    track.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; syncDots(); });
+    });
+    document.getElementById('g-prev').addEventListener('click', function () { galleryNav(-1); });
+    document.getElementById('g-next').addEventListener('click', function () { galleryNav(1); });
   });
 })();

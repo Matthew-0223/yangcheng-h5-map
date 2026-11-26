@@ -50,6 +50,6 @@ python -m http.server 8000     # 然后浏览器打开 http://localhost:8000
 
 - **改景点文案/坐标**：编辑 `js/data.js`
 - **改解说词并重新配音**：编辑 `tools/narration.json` → 运行 `tools/tts_gen.ps1`
-- **补景点图片**：把 `p01.jpg ~ p16.jpg` 放入 `assets/img/poi/`（对应关系见 docs/素材清单.md）
+- **换/增减景点图片**：图片在 `assets/img/poi/pNN/1.jpg … N.jpg`，同名覆盖即可换图；增减张数改 `data.js` 里的 `imgs('pNN', 张数)`
 - **换地图**：用自己的图片替换 `assets/map/map.svg`（改成同名 jpg/png 并改 index.html 引用）
 

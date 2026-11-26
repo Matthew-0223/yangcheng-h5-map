@@ -31,13 +31,16 @@
     return { speechLang: lang };
   }
 
-  /* Web Speech 兜底：优先按音色名匹配，其次按语言匹配 */
+  /* Web Speech 兜底：优先按音色名匹配（支持 | 分隔多个候选），其次按语言匹配 */
   function pickSpeechVoice(langCode, nameHint) {
     if (!window.speechSynthesis) return null;
     var voices = window.speechSynthesis.getVoices() || [];
     if (nameHint) {
-      for (var i = 0; i < voices.length; i++) {
-        if (voices[i].name.indexOf(nameHint) >= 0) return voices[i];
+      var alts = String(nameHint).split('|');
+      for (var a = 0; a < alts.length; a++) {
+        for (var i = 0; i < voices.length; i++) {
+          if (alts[a] && voices[i].name.indexOf(alts[a]) >= 0) return voices[i];
+        }
       }
     }
     for (var j = 0; j < voices.length; j++) {

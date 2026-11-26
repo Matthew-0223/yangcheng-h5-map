@@ -106,16 +106,37 @@ body {
   width: 32px; height: 32px; border-radius: 50%;
   border: none; background: rgba(0,0,0,.5); color: #fff; font-size: 15px; cursor: pointer;
 }
-.card-img-wrap { position: relative; height: 220px; background: #efe9dd; }
-.card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.img-placeholder {
-  width: 100%; height: 100%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 6px; background: repeating-linear-gradient(45deg,#efe9dd,#efe9dd 12px,#e7e0d1 12px,#e7e0d1 24px);
+/* ---------- 景点多图画廊 ---------- */
+.gallery { position: relative; height: 230px; background: #efe9dd; overflow: hidden; }
+.gallery-track {
+  display: flex; height: 100%;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  scrollbar-width: none; -ms-overflow-style: none;
 }
-.ph-icon { font-size: 34px; }
-.ph-name { font-size: 20px; font-weight: 800; letter-spacing: 3px; }
-.ph-tip { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.5; }
+.gallery-track::-webkit-scrollbar { display: none; }
+.g-slide { flex: 0 0 100%; scroll-snap-align: center; position: relative; background: #efe9dd; }
+.g-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.g-slide.broken { background: repeating-linear-gradient(45deg,#efe9dd,#efe9dd 12px,#e7e0d1 12px,#e7e0d1 24px); }
+.g-slide.broken::after {
+  content: "🖼 图片缺失，可自行补图"; position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #a09686; font-size: 14px; letter-spacing: 2px;
+}
+.g-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: rgba(0,0,0,.42); color: #fff; font-size: 20px;
+  cursor: pointer; z-index: 3; line-height: 1;
+}
+.g-nav:hover { background: rgba(0,0,0,.6); }
+.g-prev { left: 8px; }
+.g-next { right: 8px; }
+.g-dots {
+  position: absolute; bottom: 8px; left: 0; right: 0;
+  display: flex; justify-content: center; gap: 6px; z-index: 3;
+}
+.g-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; }
+.g-dot.active { background: #fff; }
 
 .card-body { padding: 14px 16px 22px; }
 .card-title { font-size: 24px; letter-spacing: 2px; display: inline; }
