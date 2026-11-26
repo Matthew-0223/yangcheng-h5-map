@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>羊城漫游记 · 文旅地图 H5</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="badge">文旅地图</span><span class="badge badge-h5">H5互动</span>
+    </div>
+    <div class="topbar-right" id="clock">15:51</div>
+  </header>
+
+  <!-- 主标题 -->
+  <div class="hero">
+    <h1 class="hero-title">羊城漫游记</h1>
+    <p class="hero-sub">A Roaming Guide to Guangzhou · 16 处地标 · 三语 AI 讲解</p>
+  </div>
+
+  <!-- 地图视口 -->
+  <main id="viewport" class="viewport">
+    <div id="world" class="world">
+      <img class="map-bg" src="assets/map/map.svg" alt="广州手绘地图" draggable="false">
+      <div id="poi-layer" class="poi-layer"></div>
+    </div>
+    <div class="viewport-tools">
+      <button id="reset-view" class="tool-btn" title="复位视图">⌖</button>
+    </div>
+    <div class="gesture-hint">双指放缩 / 单指移动 / 双击放大</div>
+  </main>
+
+  <!-- 底部按钮 -->
+  <footer class="bottombar">
+    <button id="tour-btn" class="pill-btn primary">🎧 听见羊城（自动导览）</button>
+    <button id="stop-tour-btn" class="pill-btn danger hidden">■ 停止导览</button>
+  </footer>
+
+  <!-- 景点卡片 -->
+  <section id="card" class="card">
+    <button id="card-close" class="card-close">✕</button>
+    <div id="card-img-wrap" class="card-img-wrap"></div>
+    <div class="card-body">
+      <div class="card-head">
+        <h2 id="card-title" class="card-title">广州塔</h2>
+        <p id="card-sub" class="card-sub">中国第一高塔</p>
+      </div>
+
+      <div class="selector-row">
+        <span class="selector-label">AI 语音选择：</span>
+        <div id="lang-tabs" class="lang-tabs"></div>
+      </div>
+      <div class="selector-row">
+        <span class="selector-label">AI 音色选择：</span>
+        <div id="voice-pills" class="voice-pills"></div>
+      </div>
+
+      <button id="play-btn" class="play-btn">
+        <span class="play-icon">▶</span><span class="play-label">播放讲解</span>
+      </button>
+
+      <p id="card-desc" class="card-desc"></p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

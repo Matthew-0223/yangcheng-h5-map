@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1250" preserveAspectRatio="xMidYMid slice">
+  <!-- 羊城漫游记 · 手绘风广州示意地图（可替换为自绘图：同名 map.jpg 放同目录并改 index.html 引用） -->
+  <defs>
+    <radialGradient id="land" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#f6f1e3"/>
+      <stop offset="100%" stop-color="#eee6d2"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 陆地 -->
+  <rect width="1000" height="1250" fill="url(#land)"/>
+
+  <!-- 白云山系（北） -->
+  <path d="M 160 60 Q 230 20 330 70 Q 420 110 470 200 Q 480 260 420 300 Q 340 330 260 300 Q 180 270 150 190 Q 140 110 160 60 Z"
+        fill="#bcdcab" opacity=".85"/>
+  <path d="M 220 130 Q 280 90 350 150 Q 400 200 370 260 Q 300 300 240 260 Q 200 200 220 130 Z"
+        fill="#a9cf94" opacity=".8"/>
+  <text x="300" y="210" font-size="30" fill="#5c8a44" font-family="serif" writing-mode="tb" letter-spacing="8">白云山</text>
+
+  <!-- 越秀公园绿块 -->
+  <ellipse cx="185" cy="470" rx="95" ry="85" fill="#b7d8a4" opacity=".9"/>
+  <!-- 流花湖 -->
+  <ellipse cx="90" cy="430" rx="45" ry="35" fill="#9fcbe4"/>
+  <!-- 荔湾湖 -->
+  <ellipse cx="70" cy="700" rx="42" ry="34" fill="#9fcbe4"/>
+  <!-- 海珠湿地绿 -->
+  <ellipse cx="430" cy="880" rx="80" ry="55" fill="#b7d8a4" opacity=".75"/>
+
+  <!-- 珠江：前航道（自白鹅潭蜿蜒东去，绕海珠岛） -->
+  <path d="M -10 830 C 120 780 190 760 260 745 C 360 725 430 745 520 760 C 610 775 700 780 780 810 C 880 850 950 870 1010 880"
+        fill="none" stroke="#9fcbe4" stroke-width="52" stroke-linecap="round" opacity=".95"/>
+  <!-- 珠江：后航道（绕海珠岛南缘） -->
+  <path d="M 160 850 C 240 900 320 950 420 960 C 520 970 620 930 700 880 C 760 845 820 835 900 850"
+        fill="none" stroke="#9fcbe4" stroke-width="40" stroke-linecap="round" opacity=".9"/>
+  <!-- 白鹅潭水域 -->
+  <ellipse cx="110" cy="810" rx="70" ry="60" fill="#9fcbe4" opacity=".95"/>
+
+  <!-- 海珠岛（两航道之间） -->
+  <path d="M 300 790 Q 420 800 560 830 Q 660 850 700 880 L 660 930 Q 540 960 430 945 Q 330 930 280 870 Z"
+        fill="#f0e8d4" opacity=".9"/>
+
+  <!-- 城区肌理：细密街块 -->
+  <g stroke="#d9cfb8" stroke-width="1.6" opacity=".8" fill="none">
+    <path d="M 60 480 H 300 M 60 520 H 300 M 60 560 H 320 M 90 440 V 600 M 180 430 V 620 M 260 450 V 610"/>
+    <path d="M 350 620 H 560 M 350 660 H 580 M 360 700 H 600 M 400 580 V 720 M 480 580 V 720 M 550 600 V 740"/>
+    <path d="M 620 480 H 850 M 620 520 H 880 M 640 560 H 900 M 680 440 V 620 M 760 450 V 610 M 830 460 V 600"/>
+    <path d="M 90 900 H 240 M 90 940 H 260 M 110 880 V 980 M 180 880 V 990"/>
+    <path d="M 600 480 H 850 M 620 440 H 870"/>
+  </g>
+
+  <!-- 新中轴线示意（花城广场一带） -->
+  <path d="M 505 560 C 510 620 515 680 520 740" stroke="#e4c98d" stroke-width="10" fill="none" opacity=".8"/>
+
+  <!-- 长洲岛（黄埔军校所在） -->
+  <ellipse cx="880" cy="905" rx="55" ry="40" fill="#f0e8d4" stroke="#d9cfb8" stroke-width="2"/>
+
+  <!-- 罗盘 -->
+  <g transform="translate(930,120)">
+    <circle r="34" fill="#fff" stroke="#2b2b2b" stroke-width="2.5"/>
+    <path d="M 0 -24 L 8 6 L 0 0 L -8 6 Z" fill="#c0392b"/>
+    <text y="30" text-anchor="middle" font-size="16" fill="#2b2b2b" font-family="serif">北</text>
+  </g>
+
+  <!-- 图名水印 -->
+  <text x="500" y="1180" text-anchor="middle" font-size="34" fill="#c9bda0" font-family="serif" letter-spacing="14">羊城漫游 · 手绘文旅地图</text>
+</svg>
