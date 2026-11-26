@@ -53,6 +53,3 @@ python -m http.server 8000     # 然后浏览器打开 http://localhost:8000
 - **补景点图片**：把 `p01.jpg ~ p16.jpg` 放入 `assets/img/poi/`（对应关系见 docs/素材清单.md）
 - **换地图**：用自己的图片替换 `assets/map/map.svg`（改成同名 jpg/png 并改 index.html 引用）
 
-## 部署
-
-见 [docs/部署指南.md](docs/部署指南.md)（GitHub Pages 托管前端，阿里云可选 OSS/后端）。
