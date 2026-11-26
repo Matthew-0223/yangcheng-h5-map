@@ -1,16 +1,54 @@
 /* ============================================================
  * map.js —— 互动地图手势层（移动端优化版）
  * 双指放缩 / 单指移动 / 双击放大 / 点按选中景点（带吸附半径）
- * 缩小视图时只显示圆点，放大到 LABEL_SCALE 以上才展开文字标签
+ * 标签智能显示：按当前缩放级别做碰撞检测，放得下就显示名字，
+ * 挤在一起才收成圆点；选中的地标始终显示名字。
  * ============================================================ */
 (function () {
   var viewport, world, scale = 1, minScale = 1, maxScale = 5, tx = 0, ty = 0;
-  var LABEL_SCALE = 2.2;   // 放大到该倍数才显示文字标签
   var SNAP_RADIUS = 32;    // 点选吸附半径（屏幕像素）
+  var relabelTimer = null;
 
   function apply() {
     world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
-    world.classList.toggle('labels-on', scale >= LABEL_SCALE);
+  }
+
+  /* ---------- 标签碰撞检测 ----------
+   * 1) 全部按"带名字"的尺寸测量；
+   * 2) 选中项优先保留；其余按顺序贪心保留，重叠的收成圆点。
+   * 隐藏只收缩自身（锚点在中心），不会移动其他标签。 */
+  function relabel() {
+    if (!world) return;
+    var chips = world.querySelectorAll('.poi-chip');
+    var active = world.querySelector('.poi-chip.chip-active');
+    Array.prototype.forEach.call(chips, function (c) { c.classList.remove('lab-off'); });
+
+    var shown = [];
+    function collide(r) {
+      for (var k = 0; k < shown.length; k++) {
+        var s = shown[k];
+        if (!(r.r2 + 4 < s.l || r.l - 4 > s.r2 || r.b + 2 < s.t || r.t - 2 > s.b)) return true;
+      }
+      return false;
+    }
+    function tryPlace(chip) {
+      var rect = chip.getBoundingClientRect();
+      var r = { chip: chip, l: rect.left, t: rect.top, r2: rect.right, b: rect.bottom };
+      if (collide(r)) {
+        chip.classList.add('lab-off');
+      } else {
+        shown.push(r);
+      }
+    }
+    if (active) tryPlace(active);
+    Array.prototype.forEach.call(chips, function (c) {
+      if (c !== active) tryPlace(c);
+    });
+  }
+
+  function scheduleRelabel() {
+    if (relabelTimer) clearTimeout(relabelTimer);
+    relabelTimer = setTimeout(function () { relabelTimer = null; relabel(); }, 140);
   }
 
   function init() {
@@ -18,6 +56,7 @@
     world = document.getElementById('world');
     if (!viewport || !world) return;
     apply();
+    relabel();
 
     var pointers = new Map();
     var startDist = 0, startScale = 1, startMid = null;
@@ -63,6 +102,7 @@
       pointers.delete(e.pointerId);
       if (pointers.size === 0 && wasSingle) {
         var dt = Date.now() - downTime;
+        scheduleRelabel();
         if (!moved && dt < 350) {
           var now = Date.now();
           if (lastTap && now - lastTap < 300 && lastTapPt &&
@@ -89,7 +129,9 @@
     viewport.addEventListener('wheel', function (e) {
       e.preventDefault();
       zoomAt(e.clientX, e.clientY, Math.min(maxScale, Math.max(minScale, scale * (e.deltaY < 0 ? 1.15 : 0.87))));
+      scheduleRelabel();
     }, { passive: false });
+    window.addEventListener('resize', scheduleRelabel);
   }
 
   /* 点选吸附：找屏幕坐标上离手指最近的景点（在缩放后的真实位置） */
@@ -114,6 +156,7 @@
     ty = py - k * (py - ty);
     scale = target;
     clamp(); apply();
+    scheduleRelabel();
   }
 
   function clamp() {
@@ -124,7 +167,7 @@
     ty = Math.min(maxY, Math.max(-maxY, ty));
   }
 
-  function reset() { scale = 1; tx = 0; ty = 0; apply(); }
+  function reset() { scale = 1; tx = 0; ty = 0; apply(); relabel(); }
 
-  window.MapGestures = { init: init, reset: reset, zoomAt: zoomAt };
+  window.MapGestures = { init: init, reset: reset, zoomAt: zoomAt, relabel: relabel };
 })();

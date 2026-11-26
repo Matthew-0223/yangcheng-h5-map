@@ -118,7 +118,7 @@ const POIS = [
  * speechVoice: 设备合成时优先匹配的音色名，可用 | 分隔多个候选 */
 const VOICES = {
   zh: [
-    { id: 'huihui',   label: '悠扬女声', file: 'assets/audio/zh/%id%-huihui.mp3' },
+    { id: 'huihui',   label: '悠扬女声', file: 'assets/audio/zh/%id%-huihui.mp3', offline: true },
     { id: 'yaoyao',   label: '活泼女声', file: 'assets/audio/zh/%id%-yaoyao.mp3', speechVoice: 'Yaoyao' },
     { id: 'kangkang', label: '阳光男声', file: 'assets/audio/zh/%id%-kangkang.mp3', speechVoice: 'Kangkang' }
   ],
@@ -127,7 +127,7 @@ const VOICES = {
     { id: 'yue-a', label: '粤语·跟随设备', file: 'assets/audio/yue/%id%-yuea.mp3', speechLang: 'zh-HK' }
   ],
   en: [
-    { id: 'zira', label: '美音女声', file: 'assets/audio/en/%id%-en.mp3' },
+    { id: 'zira', label: '美音女声', file: 'assets/audio/en/%id%-en.mp3', offline: true },
     { id: 'en-m', label: '英语男声', file: 'assets/audio/en/%id%-enm.mp3', speechLang: 'en-US', speechVoice: 'David|Mark|Guy|Daniel|Alex|Ryan|George|Eric|James' }
   ]
 };

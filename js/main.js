@@ -111,8 +111,9 @@
       ? VOICES[currentLang]
       : [{ id: 'auto', label: '跟随设备' }];
     wrap.innerHTML = vs.map(function (v) {
+      var tag = v.offline ? '<i class="v-tag">离线可用</i>' : '';
       return '<button class="voice-pill' + (v.id === currentVoice ? ' active' : '') +
-        '" data-voice="' + v.id + '">🎙 ' + v.label + '</button>';
+        '" data-voice="' + v.id + '">🎙 ' + v.label + tag + '</button>';
     }).join('');
     Array.prototype.forEach.call(wrap.querySelectorAll('.voice-pill'), function (btn) {
       btn.addEventListener('click', function () {
