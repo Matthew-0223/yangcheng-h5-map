@@ -17,9 +17,29 @@ html, body { height: 100%; }
 body {
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   color: var(--ink);
-  background: var(--paper);
-  display: flex; flex-direction: column;
+  background:
+    radial-gradient(1100px 480px at 88% -8%, #fbe3c4 0%, rgba(251,227,196,0) 62%),
+    radial-gradient(900px 460px at -12% 108%, #e3f0d3 0%, rgba(227,240,211,0) 58%),
+    radial-gradient(700px 380px at 108% 62%, #f6dfdd 0%, rgba(246,223,221,0) 55%),
+    linear-gradient(180deg, #fdf6ea 0%, #f8edda 100%);
+  background-attachment: fixed;
   overflow: hidden;
+}
+
+/* ---------- 应用主列（桌面端呈居中卡片） ---------- */
+.app {
+  width: 100%; max-width: 640px; height: 100%;
+  margin: 0 auto; position: relative;
+  display: flex; flex-direction: column;
+}
+@media (min-width: 760px) {
+  .app {
+    height: calc(100% - 36px); margin-top: 18px;
+    background: #fdf9f0;
+    border: 1px solid #eadfc8; border-radius: 22px;
+    box-shadow: 0 24px 70px rgba(122,82,42,.20), 0 4px 14px rgba(122,82,42,.10);
+    overflow: hidden;
+  }
 }
 
 /* ---------- 顶栏 ---------- */
@@ -28,8 +48,8 @@ body {
   padding: 10px 14px 4px;
 }
 .badge {
-  font-size: 12px; padding: 2px 8px; border-radius: 10px;
-  background: var(--ink); color: #fff; margin-right: 6px;
+  font-size: 12px; padding: 2px 9px; border-radius: 10px;
+  background: #6b5138; color: #fff; margin-right: 6px; letter-spacing: 1px;
 }
 .badge-h5 { background: var(--red); }
 #clock { font-size: 13px; color: var(--muted); }
@@ -38,7 +58,7 @@ body {
 .hero { text-align: center; padding: 4px 0 8px; }
 .hero-title {
   font-size: 34px; letter-spacing: 6px; font-weight: 800;
-  color: var(--ink);
+  color: var(--ink); text-shadow: 0 1px 0 #fff;
 }
 .hero-title::first-letter { color: var(--red); }
 .hero-sub { font-size: 11px; color: var(--muted); margin-top: 2px; letter-spacing: 1px; }
@@ -47,26 +67,42 @@ body {
 .viewport {
   position: relative; flex: 1; overflow: hidden;
   touch-action: none; cursor: grab;
-  background: #eef3ea;
-  border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+  background:
+    radial-gradient(600px 300px at 50% 0%, #f4ecd9 0%, rgba(244,236,217,0) 70%),
+    #efe6d2;
+  border-top: 1.5px solid #d9c9a8; border-bottom: 1.5px solid #d9c9a8;
 }
 .viewport:active { cursor: grabbing; }
 .world { position: absolute; inset: 0; transform-origin: center center; will-change: transform; }
-.map-bg { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.map-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  user-select: none; -webkit-user-drag: none;
+  filter: drop-shadow(0 6px 18px rgba(122,82,42,.18));
+}
 
 .poi-layer { position: absolute; inset: 0; }
 .poi-chip {
   position: absolute; transform: translate(-50%, -50%);
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  padding: 4px 10px; border-radius: 14px;
-  background: rgba(255,255,255,.92); border: 1.5px solid var(--ink);
-  font-size: 12px; font-weight: 600; color: var(--ink);
-  white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,.14);
-  cursor: pointer; transition: padding .18s ease, background .18s ease;
+  padding: 3px 9px; border-radius: 11px;
+  background: #fffdf7; border: 1.6px solid #7a5c44;
+  font-size: 12px; font-weight: 700; color: #4a3b2e;
+  white-space: nowrap; box-shadow: 0 2px 6px rgba(90,60,30,.20);
+  cursor: pointer; transition: padding .18s ease, background .18s ease, box-shadow .18s ease;
+  animation: chipIn .5s .15s cubic-bezier(.2,.8,.3,1.2) backwards;
 }
-.poi-chip.lab-off { padding: 7px; border-radius: 50%; }
+@keyframes chipIn {
+  from { opacity: 0; transform: translate(-50%, -140%) scale(.6); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+/* 带名字时不显示圆点（地图上已有建筑插画） */
+.poi-chip:not(.lab-off) .poi-dot { display: none; }
+.poi-chip.lab-off { padding: 6px; border-radius: 50%; }
 .poi-chip.lab-off .poi-label { display: none; }
-.poi-chip.chip-active { background: var(--red); border-color: var(--red-dark); color: #fff; }
+.poi-chip.chip-active {
+  background: var(--red); border-color: var(--red-dark); color: #fff;
+  box-shadow: 0 0 0 3px rgba(192,57,43,.25), 0 3px 8px rgba(150,40,27,.4);
+}
 .poi-chip.chip-active .poi-dot { background: #fff; }
 .poi-chip.chip-active .poi-label { display: inline; }
 .poi-chip:active { background: var(--red); color: #fff; border-color: var(--red-dark); }
@@ -80,13 +116,16 @@ body {
 .viewport-tools { position: absolute; right: 10px; top: 10px; }
 .tool-btn {
   width: 38px; height: 38px; border-radius: 50%;
-  border: 1.5px solid var(--ink); background: rgba(255,255,255,.94);
-  font-size: 18px; color: var(--ink); cursor: pointer;
+  border: 1.6px solid #7a5c44; background: rgba(255,253,247,.95);
+  font-size: 18px; color: #4a3b2e; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(90,60,30,.22);
 }
+.tool-btn:active { background: #f3e3c8; }
 .gesture-hint {
   position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-  font-size: 11px; color: var(--muted);
-  background: rgba(255,255,255,.85); padding: 3px 12px; border-radius: 10px;
+  font-size: 11px; color: #8a6f4d;
+  background: rgba(255,253,247,.9); padding: 3px 12px; border-radius: 10px;
+  border: 1px solid rgba(184,145,105,.35);
   pointer-events: none;
 }
 
@@ -95,9 +134,11 @@ body {
 .pill-btn {
   border: none; border-radius: 22px; padding: 10px 22px;
   font-size: 14px; font-weight: 700; cursor: pointer; color: #fff;
+  box-shadow: 0 4px 12px rgba(122,82,42,.25);
 }
-.pill-btn.primary { background: var(--red); }
-.pill-btn.danger { background: var(--ink); }
+.pill-btn.primary { background: linear-gradient(180deg, #d65546 0%, var(--red) 55%, #a83228 100%); }
+.pill-btn.danger { background: linear-gradient(180deg, #4a4038 0%, var(--ink) 100%); }
+.pill-btn:active { transform: translateY(1px); }
 .pill-btn.hidden { display: none; }
 
 /* ---------- 景点卡片 ---------- */
@@ -199,7 +240,7 @@ body {
 
 /* ---------- 手机小屏适配 ---------- */
 @media (max-width: 480px) {
-  .poi-chip { font-size: 11px; }
+  .poi-chip { font-size: 11.5px; }
   .card-desc { font-size: 13.5px; }
   .hero-title { font-size: 30px; letter-spacing: 4px; }
 }

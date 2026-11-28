@@ -7,7 +7,24 @@
 (function () {
   var viewport, world, scale = 1, minScale = 1, maxScale = 5, tx = 0, ty = 0;
   var SNAP_RADIUS = 32;    // 点选吸附半径（屏幕像素）
+  var MAP_RATIO = 1000 / 1250;  // 与 assets/map/map.svg 的 viewBox 保持一致
   var relabelTimer = null;
+
+  /* 让 world 保持地图比例（4:5）并居中于视口：
+   * 标签百分比坐标才能与 SVG 地图上的建筑插画精确对齐，且建筑不变形 */
+  function fitWorld() {
+    if (!viewport || !world) return;
+    var r = viewport.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var w = r.width, h = w / MAP_RATIO;
+    if (h > r.height) { h = r.height; w = h * MAP_RATIO; }
+    world.style.width = w + 'px';
+    world.style.height = h + 'px';
+    world.style.left = ((r.width - w) / 2) + 'px';
+    world.style.top = ((r.height - h) / 2) + 'px';
+    world.style.right = 'auto';
+    world.style.bottom = 'auto';
+  }
 
   function apply() {
     world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
@@ -55,6 +72,7 @@
     viewport = document.getElementById('viewport');
     world = document.getElementById('world');
     if (!viewport || !world) return;
+    fitWorld();
     apply();
     relabel();
 
@@ -131,7 +149,7 @@
       zoomAt(e.clientX, e.clientY, Math.min(maxScale, Math.max(minScale, scale * (e.deltaY < 0 ? 1.15 : 0.87))));
       scheduleRelabel();
     }, { passive: false });
-    window.addEventListener('resize', scheduleRelabel);
+    window.addEventListener('resize', function () { fitWorld(); scheduleRelabel(); });
   }
 
   /* 点选吸附：找屏幕坐标上离手指最近的景点（在缩放后的真实位置） */
